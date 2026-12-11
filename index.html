@@ -1988,42 +1988,73 @@
       line-height: 1.38;
     }
 
-    /* STRICTLY SIDE-BY-SIDE LEFT & RIGHT DUEL AVATARS ON MOBILE */
+    /* ACTIVE ACTOR ALWAYS CENTERED ABOVE DIALOGUE CARD ON MOBILE */
     .stage-arena {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
-      align-items: start;
-      gap: 6px;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
       padding: 10px 10px 12px;
       min-height: 0;
     }
     .actor-wing {
       min-width: 0;
-      width: 100%;
       gap: 5px;
     }
-    .actor-wing.dimmed {
-      opacity: 0.42;
-      transform: scale(0.93) translateY(4px);
-    }
     .actor-wing.lit {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: center;
+      width: min(176px, 46vw);
       transform: scale(1.02) translateY(-2px);
+      z-index: 2;
+    }
+    .actor-wing.dimmed {
+      grid-row: 1;
+      width: min(100%, 76px);
+      opacity: 0.45;
+      transform: scale(0.95);
+      gap: 4px;
+    }
+    .actor-wing.dimmed.wing-left {
+      grid-column: 1;
+      justify-self: end;
+    }
+    .actor-wing.dimmed.wing-right {
+      grid-column: 3;
+      justify-self: start;
+    }
+    .stage-arena.solo-actor .actor-wing.dimmed {
+      display: none;
     }
     @keyframes lungeRight {
-      0%   { transform: scale(1.02) translate(0, -2px); }
-      28%  { transform: scale(1.06) translate(7px, -4px); }
-      100% { transform: scale(1.02) translate(0, -2px); }
+      0%   { transform: scale(1.02) translateY(-2px); }
+      28%  { transform: scale(1.07) translateY(-6px); }
+      100% { transform: scale(1.02) translateY(-2px); }
     }
     @keyframes lungeLeft {
-      0%   { transform: scale(1.02) translate(0, -2px); }
-      28%  { transform: scale(1.06) translate(-7px, -4px); }
-      100% { transform: scale(1.02) translate(0, -2px); }
+      0%   { transform: scale(1.02) translateY(-2px); }
+      28%  { transform: scale(1.07) translateY(-6px); }
+      100% { transform: scale(1.02) translateY(-2px); }
     }
-    .wing-frame {
-      width: min(100%, clamp(96px, 34vw, 144px));
+    .actor-wing .wing-frame {
       height: auto;
       aspect-ratio: 1 / 1;
       border-radius: 12px;
+    }
+    .actor-wing.lit .wing-frame {
+      width: min(100%, clamp(114px, 36vw, 148px));
+    }
+    .actor-wing.dimmed .wing-frame {
+      width: min(100%, 60px);
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+    .actor-wing.dimmed .wing-etched-fallback .glyph {
+      font-size: 26px;
+    }
+    .actor-wing.dimmed .wing-etched-fallback .plate-note {
+      display: none;
     }
     .wing-role-badge {
       bottom: 5px;
@@ -2039,6 +2070,11 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .actor-wing.dimmed .wing-name {
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      color: var(--parchment-soft);
+    }
     .wing-epithet {
       font-size: 10.5px;
       line-height: 1.25;
@@ -2048,15 +2084,11 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    .vs-crest {
-      display: flex;
-      align-self: center;
-      margin-top: -18px;
-      font-size: 9.5px;
-      gap: 4px;
+    .actor-wing.dimmed .wing-epithet {
+      display: none;
     }
-    .vs-crest .line {
-      height: 18px;
+    .vs-crest {
+      display: none;
     }
 
     /* Impact Callout Banner scaled for narrow phones */
@@ -4075,7 +4107,9 @@ function renderBeat(animateImpact = true, opts = {}) {
   // Wings
   const wings = computeStageWings(scene, state.beatIdx);
   const opposing = wings.activeSide === "left" ? wings.right : wings.left;
-  document.getElementById("stageArena").innerHTML = `
+  const arenaEl = document.getElementById("stageArena");
+  arenaEl.classList.toggle("solo-actor", wings.left === wings.right);
+  arenaEl.innerHTML = `
     ${renderWingCard(wings.left, "left", wings.activeSide === "left", beat)}
     <div class="vs-crest">
       <div class="line"></div>
