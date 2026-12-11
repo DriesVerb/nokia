@@ -324,6 +324,18 @@
     border-color: var(--gold);
     color: var(--gold-bright);
   }
+  .github-ribbon-link {
+    padding: 0;
+    width: 29px;
+    height: 29px;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .github-ribbon-link .gh-icon {
+    width: 15px;
+    height: 15px;
+    display: block;
+  }
 
   /* Quick Showcase Duel Jump Bar */
   .showcase-strip {
@@ -1883,6 +1895,7 @@
       gap: 2px;
       flex-direction: column;
       min-width: 0;
+      margin-right: auto;
     }
     .play-brand h1 {
       font-size: 14.5px;
@@ -1904,7 +1917,21 @@
       display: none;
     }
     .ribbon-actions {
+      display: flex;
+      flex-shrink: 0;
+      gap: 0;
+    }
+    .ribbon-actions > :not(.github-ribbon-link) {
       display: none;
+    }
+    .github-ribbon-link {
+      width: 24px;
+      height: 24px;
+      background: rgba(20, 18, 16, 0.85);
+    }
+    .github-ribbon-link .gh-icon {
+      width: 13px;
+      height: 13px;
     }
 
     /* Compact Fate Thread Scrubber on Mobile */
@@ -2214,6 +2241,211 @@
       -webkit-overflow-scrolling: touch;
     }
   }
+
+  /* =========================================================
+     FIRST-VISIT PROJECT INTRO MODAL
+     ========================================================= */
+  body.intro-modal-open {
+    overflow: hidden;
+  }
+  .intro-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(6, 5, 4, 0.78);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+  }
+  .intro-modal-backdrop.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .intro-modal {
+    position: relative;
+    width: 100%;
+    max-width: 490px;
+    max-height: calc(100dvh - 36px);
+    overflow-y: auto;
+    border-radius: 16px;
+    border: 1px solid rgba(212, 168, 83, 0.36);
+    background:
+      radial-gradient(ellipse 75% 45% at 50% 0%, rgba(212, 168, 83, 0.13) 0%, transparent 70%),
+      linear-gradient(180deg, #181512 0%, #0f0d0b 100%);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(242, 234, 220, 0.08);
+    padding: 24px 24px 20px;
+    transform: translateY(10px) scale(0.97);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .intro-modal-backdrop.open .intro-modal {
+    transform: translateY(0) scale(1);
+  }
+  .intro-modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.035);
+    color: var(--parchment-soft);
+    font-size: 14px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+  .intro-modal-close:hover {
+    color: var(--parchment);
+    border-color: rgba(212, 168, 83, 0.55);
+    background: rgba(212, 168, 83, 0.12);
+  }
+  .intro-modal-kicker {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 5px;
+  }
+  .intro-modal-title {
+    margin: 0 34px 10px 0;
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: #fbf5e9;
+  }
+  .intro-modal-lead {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--parchment);
+  }
+  .intro-modal-lead strong {
+    color: var(--gold-bright);
+    font-weight: 600;
+  }
+  .intro-modal-lead code,
+  .intro-modal-list code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--line);
+    color: var(--parchment);
+  }
+  .intro-modal-list {
+    list-style: none;
+    margin: 0 0 18px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.02);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .intro-modal-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 12.5px;
+    line-height: 1.48;
+    color: var(--parchment-soft);
+  }
+  .intro-modal-list li strong {
+    color: var(--parchment);
+    font-weight: 600;
+  }
+  .intro-bullet {
+    color: var(--gold);
+    font-size: 11px;
+    line-height: 1.65;
+    flex-shrink: 0;
+  }
+  .intro-modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .intro-modal-note {
+    font-size: 11px;
+    color: var(--parchment-dim);
+  }
+  .intro-modal-note strong {
+    color: var(--parchment-soft);
+    font-weight: 600;
+  }
+  .intro-modal-cta {
+    background: var(--gold);
+    color: #12100d;
+    border: 1px solid var(--gold-bright);
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
+  }
+  .intro-modal-cta:hover {
+    background: var(--gold-bright);
+    box-shadow: 0 0 22px rgba(212, 168, 83, 0.32);
+  }
+  .intro-modal-cta:focus-visible,
+  .intro-modal-close:focus-visible {
+    outline: 2px solid var(--gold-bright);
+    outline-offset: 2px;
+  }
+  @media (max-width: 520px) {
+    .intro-modal-backdrop {
+      padding: 14px;
+    }
+    .intro-modal {
+      padding: 20px 16px 16px;
+      border-radius: 14px;
+    }
+    .intro-modal-title {
+      font-size: 19px;
+    }
+    .intro-modal-lead {
+      font-size: 13px;
+    }
+    .intro-modal-list {
+      padding: 10px 11px;
+      gap: 8px;
+    }
+    .intro-modal-list li {
+      font-size: 12px;
+    }
+    .intro-modal-foot {
+      flex-direction: column-reverse;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .intro-modal-note {
+      text-align: center;
+    }
+    .intro-modal-cta {
+      width: 100%;
+      padding: 10px 16px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -2231,7 +2463,11 @@
     <button id="audioBtn" class="pill-btn" onclick="toggleAudio()">🔇 Sound Cues</button>
     <button id="autoBtn" class="pill-btn" onclick="toggleAutoPlay()">▶ Auto-Play</button>
     <button class="pill-btn" onclick="scrollToDetailedConstellation()">✦ Detailed Map</button>
-</div>
+    <button type="button" class="pill-btn" onclick="openIntroModal()">ⓘ About</button>
+    <a class="pill-btn github-ribbon-link" href="https://github.com/DriesVerb/nokia" target="_blank" rel="noopener noreferrer" aria-label="View repository on GitHub" title="View on GitHub">
+      <svg class="gh-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+    </a>
+  </div>
 </header>
 
 <section class="fate-scrubber-section" aria-label="Interactive NOK Stock Timeline">
@@ -2428,9 +2664,40 @@
     <button type="button" class="pill-btn" onclick="closeMobileDrawer(); scrollToEl('prosceniumStage')">🎭 Stage</button>
     <button type="button" class="pill-btn" onclick="closeMobileDrawer(); scrollToEl('dossierCard')">📜 Dossier</button>
     <button type="button" class="pill-btn" onclick="closeMobileDrawer(); scrollToDetailedConstellation()">✦ Map</button>
+    <button type="button" class="pill-btn" onclick="closeMobileDrawer(); openIntroModal()">ⓘ About</button>
   </div>
   <div class="mns-scene-list" id="mobileSceneList"></div>
 </aside>
+
+<!-- FIRST-VISIT PROJECT INTRO MODAL -->
+<div class="intro-modal-backdrop" id="introModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="introModalTitle" aria-hidden="true" onclick="onIntroBackdropClick(event)">
+  <div class="intro-modal" role="document">
+    <button type="button" class="intro-modal-close" id="introModalCloseBtn" onclick="closeIntroModal()" aria-label="Close introduction">✕</button>
+    <div class="intro-modal-kicker">Playbill · About This Project</div>
+    <h2 class="intro-modal-title" id="introModalTitle">NOK — The Icarus Cycle</h2>
+    <p class="intro-modal-lead">
+      A year of real <strong>Yahoo Finance (NYSE: NOK)</strong> message-board threads staged as a five-act classical Greek tragedy — tracing the Dec 2025 – Nov 2026 rally and collapse (<code>$6.50 → $17.45 → $6.81</code>).
+    </p>
+    <ul class="intro-modal-list">
+      <li>
+        <span class="intro-bullet" aria-hidden="true">✦</span>
+        <span><strong>100% Verbatim Dialogue:</strong> Every line on stage is an unaltered community post (curated from 14,568 posts across 1,228 users), with real usernames anonymized behind Greek mythological masks.</span>
+      </li>
+      <li>
+        <span class="intro-bullet" aria-hidden="true">✦</span>
+        <span><strong>Synced to the Tape:</strong> Drag the <code>$NOK</code> timeline or step through 5 acts, 32 scenes, and <em>stichomythia</em> duels anchored to real market shocks.</span>
+      </li>
+      <li>
+        <span class="intro-bullet" aria-hidden="true">✦</span>
+        <span><strong>Forensic Backstage:</strong> Expand any line's forensic drawer, inspect character dossiers, or explore the alliance &amp; rivalry constellation.</span>
+      </li>
+    </ul>
+    <div class="intro-modal-foot">
+      <span class="intro-modal-note">Reopen anytime via <strong>About</strong></span>
+      <button type="button" class="intro-modal-cta" id="introModalEnterBtn" onclick="closeIntroModal()">Enter the Theater →</button>
+    </div>
+  </div>
+</div>
 
 <script>
 const ETCHED_PORTRAITS = {
@@ -4547,7 +4814,70 @@ function loadLegacyBundleScript() {
   });
 }
 
+/* =========================================================
+   FIRST-VISIT PROJECT INTRO MODAL
+   ========================================================= */
+const INTRO_SEEN_KEY = "nok_tragedy_intro_seen_v1";
+let introReturnFocusEl = null;
+
+function hasSeenIntro() {
+  try {
+    return window.localStorage.getItem(INTRO_SEEN_KEY) === "1";
+  } catch (_) {
+    return false;
+  }
+}
+
+function markIntroSeen() {
+  try {
+    window.localStorage.setItem(INTRO_SEEN_KEY, "1");
+  } catch (_) {}
+}
+
+function isIntroModalOpen() {
+  const backdrop = document.getElementById("introModalBackdrop");
+  return Boolean(backdrop && backdrop.classList.contains("open"));
+}
+
+function openIntroModal() {
+  const backdrop = document.getElementById("introModalBackdrop");
+  if (!backdrop) return;
+  introReturnFocusEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  backdrop.classList.add("open");
+  backdrop.setAttribute("aria-hidden", "false");
+  document.body.classList.add("intro-modal-open");
+  const enterBtn = document.getElementById("introModalEnterBtn");
+  if (enterBtn) {
+    requestAnimationFrame(() => enterBtn.focus({ preventScroll: true }));
+  }
+}
+
+function closeIntroModal() {
+  const backdrop = document.getElementById("introModalBackdrop");
+  if (!backdrop) return;
+  backdrop.classList.remove("open");
+  backdrop.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("intro-modal-open");
+  markIntroSeen();
+  if (introReturnFocusEl && typeof introReturnFocusEl.focus === "function") {
+    introReturnFocusEl.focus({ preventScroll: true });
+    introReturnFocusEl = null;
+  }
+}
+
+function onIntroBackdropClick(e) {
+  if (e.target === e.currentTarget) closeIntroModal();
+}
+
+function maybeShowIntroModal() {
+  if (!hasSeenIntro()) openIntroModal();
+}
+
 document.addEventListener("keydown", (e) => {
+  if (isIntroModalOpen()) {
+    if (e.key === "Escape") { e.preventDefault(); closeIntroModal(); }
+    return;
+  }
   if (e.key === "Escape") { closeMobileDrawer(); return; }
   if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
   if (e.key === "ArrowRight") { e.preventDefault(); if (!state.typingDone) finishTypewriterNow(); else stepBeat(1); }
@@ -4557,6 +4887,8 @@ document.addEventListener("keydown", (e) => {
 });
 
 async function init() {
+  maybeShowIntroModal();
+
   const dialogueEl = document.getElementById("dialogueText");
   if (dialogueEl) dialogueEl.textContent = "Raising the curtain…";
 
