@@ -403,7 +403,7 @@
     align-items: start;
   }
   @media (max-width: 1040px) {
-    .theater-grid { grid-template-columns: 1fr; }
+    .theater-grid { grid-template-columns: minmax(0, 1fr); }
   }
 
   /* =========================================================
@@ -411,6 +411,7 @@
      ========================================================= */
   .proscenium-wrap {
     position: relative;
+    min-width: 0;
     border-radius: 16px;
     border: 1px solid rgba(212, 168, 83, 0.24);
     background:
@@ -723,6 +724,7 @@
   .dialogue-stage-box {
     position: relative;
     z-index: 6;
+    min-width: 0;
     margin: 0 22px 18px;
     background: rgba(18, 16, 14, 0.94);
     border: 1px solid rgba(212, 168, 83, 0.28);
@@ -804,6 +806,8 @@
     line-height: 1.62;
     color: #fcf7ed;
     white-space: pre-line;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
   .caret {
     display: inline-block;
@@ -822,6 +826,8 @@
     font-style: italic;
     font-size: 13px;
     color: var(--parchment-dim);
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   /* Tucked Forensic Subtext Accordion (Right inside the stage, zero clutter) */
@@ -1020,6 +1026,8 @@
     font-size: 13px;
     color: var(--parchment-soft);
     line-height: 1.55;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
   .apron-ode strong {
     font-family: var(--sans);
@@ -1037,6 +1045,7 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+    min-width: 0;
   }
 
   .panel-card {
@@ -1044,6 +1053,7 @@
     border: 1px solid var(--line);
     border-radius: 14px;
     overflow: hidden;
+    min-width: 0;
   }
   .panel-head {
     padding: 12px 16px;
@@ -1215,7 +1225,7 @@
     align-items: start;
   }
   @media (max-width: 1040px) {
-    .detailed-grid { grid-template-columns: 1fr; }
+    .detailed-grid { grid-template-columns: minmax(0, 1fr); }
   }
   .detailed-svg-wrap {
     border-radius: 12px;
@@ -1232,6 +1242,7 @@
   }
 
   .detailed-inspector {
+    min-width: 0;
     border-radius: 12px;
     border: 1px solid var(--line);
     background: rgba(20, 18, 16, 0.9);
@@ -1548,10 +1559,15 @@
     padding: 14px 16px 16px;
     font-size: 12.5px;
     color: #ded5c6;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
   .arc-text {
     margin: 0 0 12px;
     line-height: 1.56;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
   .mini-stats {
     display: grid;
@@ -1645,6 +1661,8 @@
     font-style: italic;
     font-size: 12.5px;
     color: #f0e8da;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   /* =========================================================
@@ -2755,8 +2773,44 @@ function fmtLabel(s) {
   return String(s).replace(/_/g, " ");
 }
 
+const DEFAULT_MENTION_MASKS = [
+  "TELEMACHUS", "KASSANDRA", "THERSITES", "DAEDALUS", "PHAETHON",
+  "SISYPHUS", "NEMESIS", "ORPHEUS", "ICARUS", "CHORUS",
+  "SOLON", "PRIAM", "AJAX"
+];
+const DIALOGUE_EMOJI_RE = /[ \t]*(?:\p{Regional_Indicator}{2}|[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\uFE0F|\uFE0E|\u200D\p{Extended_Pictographic})*)+[ \t]*/gu;
+let cachedMentionGlueRe = null;
+let cachedMentionKey = "";
+
+function getMentionGlueRegex() {
+  const names = new Set(DEFAULT_MENTION_MASKS);
+  Object.keys(CAST_MAP || {}).forEach(k => {
+    if (k && !/\s/.test(k)) names.add(k);
+  });
+  const sorted = [...names].sort((a, b) => b.length - a.length);
+  const key = sorted.join("|");
+  if (key !== cachedMentionKey || !cachedMentionGlueRe) {
+    const escaped = sorted.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    cachedMentionGlueRe = new RegExp(`(@(?:${escaped.join("|")}))(?=[A-Za-z0-9$€£"“‘(])`, "g");
+    cachedMentionKey = key;
+  }
+  return cachedMentionGlueRe;
+}
+
 function formatStageDialogue(raw) {
-  return String(raw ?? "").replace(/\\([.\-!~*])/g, "$1");
+  let text = String(raw ?? "").replace(/\\([.\-!~*])/g, "$1");
+  // Clear Unicode emojis from stage dialogue while preserving natural spacing
+  text = text.replace(DIALOGUE_EMOJI_RE, (match, offset, str) => {
+    const before = offset > 0 ? str[offset - 1] : "";
+    const after = str[offset + match.length] || "";
+    if (before && after && !/[\s(\[{“"‘']/.test(before) && !/[\s.,!?;:)\]}”"’']/.test(after)) {
+      return " ";
+    }
+    return "";
+  });
+  // Ensure @MENTION pseudonyms have a space before an immediately following word
+  text = text.replace(getMentionGlueRegex(), "$1 ");
+  return text;
 }
 
 function isBearish(name, line) {
@@ -2931,6 +2985,9 @@ function startTypewriter(fullText, isBear, impactLevel) {
 }
 
 function finishTypewriterNow() {
+  clearTimeout(introStartTimer);
+  introStartTimer = null;
+  pendingInitialAct1Start = false;
   clearTimeout(typeTimer);
   state.typingDone = true;
   document.getElementById("dialogueText").textContent = state.fullText;
@@ -4389,7 +4446,7 @@ function renderBeat(animateImpact = true, opts = {}) {
   // Dialogue Box + Nameplate
   const dBox = document.getElementById("dialogueBox");
   dBox.classList.remove("impact-gold", "impact-crimson");
-  if (impact.level !== "calm") dBox.classList.add(impact.theme === "crimson" ? "impact-crimson" : "impact-gold");
+  if (!opts.holdDialogue && impact.level !== "calm") dBox.classList.add(impact.theme === "crimson" ? "impact-crimson" : "impact-gold");
 
   const tagCls = beat.is_chorus ? "chorus" : (bear ? "bearish" : "");
   document.getElementById("speakerNameplate").innerHTML = `
@@ -4511,15 +4568,26 @@ function renderBeat(animateImpact = true, opts = {}) {
 
   // Fire Impact FX + Typewriter (display-cleaned verbatim text while preserving raw SHA-256 text)
   const displayDialogue = formatStageDialogue(beat.verbatim_text || "");
-  if (opts.instantText) {
+  if (opts.holdDialogue) {
     clearTimeout(typeTimer);
     clearTimeout(autoTimer);
     state.fullText = displayDialogue;
-    state.typingDone = true;
-    document.getElementById("dialogueText").textContent = state.fullText;
+    state.typingDone = false;
+    document.getElementById("dialogueText").innerHTML = `<span class="caret"></span>`;
   } else {
-    if (animateImpact) triggerImpactFX(impact, wings.activeSide);
-    startTypewriter(displayDialogue, bear, animateImpact ? impact.level : "calm");
+    clearTimeout(introStartTimer);
+    introStartTimer = null;
+    pendingInitialAct1Start = false;
+    if (opts.instantText) {
+      clearTimeout(typeTimer);
+      clearTimeout(autoTimer);
+      state.fullText = displayDialogue;
+      state.typingDone = true;
+      document.getElementById("dialogueText").textContent = state.fullText;
+    } else {
+      if (animateImpact) triggerImpactFX(impact, wings.activeSide);
+      startTypewriter(displayDialogue, bear, animateImpact ? impact.level : "calm");
+    }
   }
 }
 
@@ -4819,6 +4887,8 @@ function loadLegacyBundleScript() {
    ========================================================= */
 const INTRO_SEEN_KEY = "nok_tragedy_intro_seen_v1";
 let introReturnFocusEl = null;
+let pendingInitialAct1Start = false;
+let introStartTimer = null;
 
 function hasSeenIntro() {
   try {
@@ -4839,6 +4909,17 @@ function isIntroModalOpen() {
   return Boolean(backdrop && backdrop.classList.contains("open"));
 }
 
+function startAct1FromBeginning() {
+  const firstSceneId = ALL_SCENES[0]?.scene?.scene_id || "act_1_scene_01";
+  state.sceneId = firstSceneId;
+  state.beatIdx = 0;
+  state.leftActor = null;
+  state.rightActor = null;
+  const sel = document.getElementById("sceneSelect");
+  if (sel) sel.value = firstSceneId;
+  renderBeat(true);
+}
+
 function openIntroModal() {
   const backdrop = document.getElementById("introModalBackdrop");
   if (!backdrop) return;
@@ -4855,6 +4936,7 @@ function openIntroModal() {
 function closeIntroModal() {
   const backdrop = document.getElementById("introModalBackdrop");
   if (!backdrop) return;
+  const wasOpen = backdrop.classList.contains("open");
   backdrop.classList.remove("open");
   backdrop.setAttribute("aria-hidden", "true");
   document.body.classList.remove("intro-modal-open");
@@ -4862,6 +4944,15 @@ function closeIntroModal() {
   if (introReturnFocusEl && typeof introReturnFocusEl.focus === "function") {
     introReturnFocusEl.focus({ preventScroll: true });
     introReturnFocusEl = null;
+  }
+  if (wasOpen && pendingInitialAct1Start) {
+    clearTimeout(introStartTimer);
+    introStartTimer = setTimeout(() => {
+      introStartTimer = null;
+      if (!pendingInitialAct1Start || !ALL_SCENES.length || isIntroModalOpen()) return;
+      pendingInitialAct1Start = false;
+      startAct1FromBeginning();
+    }, 180);
   }
 }
 
@@ -4927,7 +5018,12 @@ async function init() {
 
   renderMobileSceneSheet();
   attachStageSwipeGestures();
-  renderBeat(true);
+  if (isIntroModalOpen()) {
+    pendingInitialAct1Start = true;
+    renderBeat(false, { holdDialogue: true });
+  } else {
+    startAct1FromBeginning();
+  }
 }
 
 init().catch(err => {
