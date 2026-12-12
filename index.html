@@ -671,6 +671,42 @@
     text-transform: uppercase;
     color: var(--parchment-dim);
   }
+  .actor-wing:hover .wing-frame,
+  .actor-wing:focus-visible .wing-frame {
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 32px rgba(212, 168, 83, 0.34), 0 18px 44px rgba(0, 0, 0, 0.72);
+  }
+  .actor-wing.bearish:hover .wing-frame,
+  .actor-wing.bearish:focus-visible .wing-frame {
+    border-color: var(--crimson-bright);
+    box-shadow: 0 0 32px rgba(207, 99, 85, 0.36), 0 18px 44px rgba(0, 0, 0, 0.72);
+  }
+  .actor-wing:focus-visible {
+    outline: none;
+  }
+  .wing-profile-hint {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(10, 9, 8, 0.84);
+    border: 1px solid rgba(212, 168, 83, 0.45);
+    color: var(--gold-bright);
+    opacity: 0;
+    transform: translateY(-2px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    pointer-events: none;
+  }
+  .actor-wing:hover .wing-profile-hint,
+  .actor-wing:focus-visible .wing-profile-hint {
+    opacity: 1;
+    transform: translateY(0);
+  }
   .wing-role-badge {
     position: absolute;
     bottom: 7px;
@@ -2101,6 +2137,9 @@
     .actor-wing.dimmed .wing-etched-fallback .plate-note {
       display: none;
     }
+    .wing-profile-hint {
+      display: none;
+    }
     .wing-role-badge {
       bottom: 5px;
       font-size: 8px;
@@ -2464,6 +2503,496 @@
       padding: 10px 16px;
     }
   }
+  .dossier-thumb.avatar-trigger,
+  .dossier-mono.avatar-trigger {
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .dossier-thumb.avatar-trigger:hover,
+  .dossier-mono.avatar-trigger:hover,
+  .dossier-thumb.avatar-trigger:focus-visible,
+  .dossier-mono.avatar-trigger:focus-visible {
+    transform: translateY(-1px) scale(1.03);
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 18px rgba(212, 168, 83, 0.34);
+    outline: none;
+  }
+
+  /* =========================================================
+     CHARACTER PROFILE MODAL (AVATAR CLICK → CONNECTIONS & QUOTES)
+     ========================================================= */
+  body.profile-modal-open {
+    overflow: hidden;
+  }
+  .profile-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 115;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(6, 5, 4, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+  }
+  .profile-modal-backdrop.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .profile-modal {
+    position: relative;
+    width: 100%;
+    max-width: 780px;
+    max-height: calc(100dvh - 34px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid rgba(212, 168, 83, 0.38);
+    background:
+      radial-gradient(ellipse 75% 36% at 50% 0%, rgba(212, 168, 83, 0.12) 0%, transparent 72%),
+      linear-gradient(180deg, #181512 0%, #0e0c0a 100%);
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.86), inset 0 1px 0 rgba(242, 234, 220, 0.08);
+    transform: translateY(12px) scale(0.975);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .profile-modal-backdrop.open .profile-modal {
+    transform: translateY(0) scale(1);
+  }
+  .profile-modal-head {
+    flex-shrink: 0;
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(16, 14, 12, 0.94);
+  }
+  .profile-head-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .profile-hero-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+  }
+  .profile-avatar {
+    width: 76px;
+    height: 76px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1.5px solid rgba(212, 168, 83, 0.58);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+    background: #100e0d;
+    flex-shrink: 0;
+  }
+  .profile-avatar-fallback {
+    width: 76px;
+    height: 76px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-family: var(--serif);
+    font-size: 32px;
+    color: var(--gold);
+    border: 1.5px solid rgba(212, 168, 83, 0.45);
+    background: radial-gradient(circle, #241e17, #110f0d);
+    flex-shrink: 0;
+  }
+  .profile-title-block {
+    min-width: 0;
+  }
+  .profile-kicker {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 3px;
+  }
+  .profile-name-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .profile-name-row h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 25px;
+    font-weight: 400;
+    line-height: 1.12;
+    color: #fbf5e9;
+  }
+  .profile-epithet {
+    margin-top: 3px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 13.5px;
+    color: var(--parchment-soft);
+  }
+  .profile-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .profile-back-btn {
+    border: 1px solid rgba(212, 168, 83, 0.34);
+    background: rgba(212, 168, 83, 0.08);
+    color: var(--gold-bright);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+  .profile-back-btn:hover {
+    background: rgba(212, 168, 83, 0.18);
+    border-color: var(--gold);
+  }
+  .profile-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--parchment-soft);
+    font-size: 15px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+    flex-shrink: 0;
+  }
+  .profile-close-btn:hover,
+  .profile-close-btn:focus-visible {
+    color: var(--parchment);
+    border-color: rgba(212, 168, 83, 0.55);
+    background: rgba(212, 168, 83, 0.14);
+    outline: none;
+  }
+  .profile-nav-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .profile-nav-pill {
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--parchment-soft);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+  .profile-nav-pill:hover,
+  .profile-nav-pill.active {
+    border-color: rgba(212, 168, 83, 0.52);
+    background: rgba(212, 168, 83, 0.12);
+    color: var(--gold-bright);
+  }
+  .profile-modal-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 18px 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .profile-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .profile-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .profile-section-head h3 {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .profile-section-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--parchment-dim);
+  }
+  .profile-arc-text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.62;
+    color: var(--parchment);
+  }
+  .profile-fate-note {
+    margin: 0;
+    padding: 10px 13px;
+    border-radius: 9px;
+    border-left: 2.5px solid var(--gold);
+    background: rgba(212, 168, 83, 0.06);
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--parchment-soft);
+  }
+  .profile-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .profile-stat {
+    padding: 9px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.025);
+    text-align: center;
+  }
+  .profile-stat b {
+    display: block;
+    font-family: var(--mono);
+    font-size: 14px;
+    color: #fbf5e9;
+  }
+  .profile-stat small {
+    display: block;
+    margin-top: 2px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--parchment-dim);
+  }
+  .profile-act-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+    gap: 6px;
+  }
+  .profile-conn-group-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin: 4px 0 6px;
+  }
+  .profile-conn-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .profile-conn-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--parchment);
+    cursor: pointer;
+    transition: border-color 0.16s, background 0.16s, transform 0.16s;
+  }
+  .profile-conn-card:hover {
+    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(212, 168, 83, 0.5);
+  }
+  .profile-conn-card.is-ally { border-left: 3px solid var(--emerald); }
+  .profile-conn-card.is-rival { border-left: 3px solid var(--crimson); }
+  .profile-conn-card.is-mixed { border-left: 3px solid var(--gold); }
+  .profile-conn-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .profile-conn-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid rgba(212, 168, 83, 0.42);
+    background: #100e0d;
+    flex-shrink: 0;
+  }
+  .profile-conn-info {
+    min-width: 0;
+  }
+  .profile-conn-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #fbf5e9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .profile-conn-sub {
+    font-size: 11px;
+    color: var(--parchment-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .profile-conn-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .profile-conn-count {
+    display: block;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--parchment);
+  }
+  .profile-conn-card.is-ally .profile-conn-count { color: var(--emerald-bright); }
+  .profile-conn-card.is-rival .profile-conn-count { color: var(--crimson-bright); }
+  .profile-conn-card.is-mixed .profile-conn-count { color: var(--gold-bright); }
+  .profile-conn-dir {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--parchment-dim);
+  }
+  .profile-quote-tabs {
+    display: inline-flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .profile-quote-tab {
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--parchment-dim);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+  .profile-quote-tab.active,
+  .profile-quote-tab:hover {
+    border-color: rgba(212, 168, 83, 0.55);
+    background: rgba(212, 168, 83, 0.14);
+    color: var(--gold-bright);
+  }
+  .profile-quote-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .profile-quote-card {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    border-left: 2.5px solid rgba(212, 168, 83, 0.55);
+    background: rgba(255, 255, 255, 0.022);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .profile-quote-text {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 14px;
+    line-height: 1.58;
+    color: #f6efe2;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .profile-quote-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--parchment-dim);
+  }
+  .profile-quote-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 10.5px;
+  }
+  .profile-scene-jump {
+    border: 1px solid rgba(212, 168, 83, 0.38);
+    background: rgba(212, 168, 83, 0.09);
+    color: var(--gold-bright);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+  .profile-scene-jump:hover {
+    background: rgba(212, 168, 83, 0.22);
+    border-color: var(--gold-bright);
+  }
+  @media (max-width: 640px) {
+    .profile-modal-backdrop {
+      padding: 10px;
+    }
+    .profile-modal {
+      max-height: calc(100dvh - 20px);
+      border-radius: 14px;
+    }
+    .profile-modal-head {
+      padding: 14px 14px 12px;
+    }
+    .profile-modal-body {
+      padding: 14px 14px 18px;
+      gap: 16px;
+    }
+    .profile-avatar,
+    .profile-avatar-fallback {
+      width: 58px;
+      height: 58px;
+      border-radius: 10px;
+    }
+    .profile-name-row h2 {
+      font-size: 20px;
+    }
+    .profile-stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .profile-conn-grid {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>
 </head>
 <body>
@@ -2717,6 +3246,14 @@
   </div>
 </div>
 
+<!-- CHARACTER PROFILE MODAL -->
+<div class="profile-modal-backdrop" id="actorProfileBackdrop" role="dialog" aria-modal="true" aria-labelledby="actorProfileTitle" aria-hidden="true" onclick="onProfileBackdropClick(event)">
+  <div class="profile-modal" role="document">
+    <div class="profile-modal-head" id="actorProfileHead"></div>
+    <div class="profile-modal-body" id="actorProfileBody"></div>
+  </div>
+</div>
+
 <script>
 const ETCHED_PORTRAITS = {
   THERSITES: "./assets/portraits/thersites.jpg",
@@ -2757,8 +3294,12 @@ const state = {
   rightActor: null,
   constellationFilter: "all",
   selectedEdgeId: null,
-  ledgerFocusOnly: false
+  ledgerFocusOnly: false,
+  profileActor: null,
+  profileQuoteTab: "signature",
+  profileHistory: []
 };
+let profileReturnFocusEl = null;
 
 function esc(s) {
   return String(s ?? "")
@@ -3692,9 +4233,10 @@ function renderWingCard(actor, side, isLit, line) {
     : `<div class="wing-etched-fallback"><span class="glyph">${esc((actor || "?").slice(0, 1))}</span><span class="plate-note">${esc(c?.archetype || "Chorus Voice")}</span></div>`;
 
   return `
-    <div class="actor-wing wing-${side} ${isLit ? "lit" : "dimmed"} ${bear ? "bearish" : ""}" onclick="inspectActor('${esc(actor)}')">
+    <div class="actor-wing wing-${side} ${isLit ? "lit" : "dimmed"} ${bear ? "bearish" : ""}" role="button" tabindex="0" title="Open ${esc(actor)}'s profile — connections &amp; quotes" aria-label="Open ${esc(actor)}'s profile" onclick="openActorProfile('${esc(actor)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openActorProfile('${esc(actor)}');}">
       <div class="wing-frame">
         ${visual}
+        <span class="wing-profile-hint">Profile ↗</span>
         ${isLit ? `<span class="wing-role-badge">Speaking</span>` : ""}
       </div>
       <div class="wing-name">${esc(actor)}</div>
@@ -3875,7 +4417,8 @@ function renderConstellation(scene, beat, opposingActor) {
     const labelY = p.y > cy ? p.y + r + 10 : p.y - r - 4;
 
     return `
-      <g class="c-node-hit" onclick="inspectActor('${esc(n.pseudonym)}')">
+      <g class="c-node-hit" role="button" tabindex="0" onclick="openActorProfile('${esc(n.pseudonym)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openActorProfile('${esc(n.pseudonym)}');}">
+        <title>Open ${esc(n.pseudonym)}'s profile — connections &amp; quotes</title>
         ${isSpeak ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r + 4.5}" fill="rgba(240,202,117,0.16)" />` : ""}
         ${portrait
           ? `<image href="${portrait}" x="${(p.x - r).toFixed(1)}" y="${(p.y - r).toFixed(1)}" width="${r * 2}" height="${r * 2}" clip-path="url(#clip-c-${n.pseudonym})" preserveAspectRatio="xMidYMid slice" />`
@@ -4079,7 +4622,8 @@ function renderDetailedConstellation(scene, beat, opposingActor) {
       : "";
 
     return `
-      <g class="c-node-hit" opacity="${dimmed ? 0.34 : 1}" onclick="inspectActor('${esc(n.pseudonym)}')">
+      <g class="c-node-hit" role="button" tabindex="0" opacity="${dimmed ? 0.34 : 1}" onclick="openActorProfile('${esc(n.pseudonym)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openActorProfile('${esc(n.pseudonym)}');}">
+        <title>Open ${esc(n.pseudonym)}'s profile — connections &amp; quotes</title>
         ${halo}
         ${stanceRing}
         ${portrait
@@ -4166,15 +4710,18 @@ function renderDetailedConstellation(scene, beat, opposingActor) {
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
       <div style="display:flex;align-items:center;gap:10px;min-width:0;">
         ${portrait
-          ? `<img class="dossier-thumb" style="width:48px;height:48px;" src="${portrait}" alt="${esc(activeNode.pseudonym)}" />`
-          : `<div class="dossier-mono" style="width:48px;height:48px;font-size:20px;">${esc(activeNode.pseudonym.slice(0, 1))}</div>`
+          ? `<img class="dossier-thumb avatar-trigger" style="width:48px;height:48px;" src="${portrait}" alt="${esc(activeNode.pseudonym)}" role="button" tabindex="0" title="Open ${esc(activeNode.pseudonym)}'s profile" onclick="openActorProfile('${esc(activeNode.pseudonym)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openActorProfile('${esc(activeNode.pseudonym)}');}" />`
+          : `<div class="dossier-mono avatar-trigger" style="width:48px;height:48px;font-size:20px;" role="button" tabindex="0" title="Open ${esc(activeNode.pseudonym)}'s profile" onclick="openActorProfile('${esc(activeNode.pseudonym)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openActorProfile('${esc(activeNode.pseudonym)}');}">${esc(activeNode.pseudonym.slice(0, 1))}</div>`
         }
         <div style="min-width:0;">
-          <div style="font-family:var(--serif);font-size:18px;color:#fbf5e9;line-height:1.15;">${esc(activeNode.pseudonym)}</div>
+          <div style="font-family:var(--serif);font-size:18px;color:#fbf5e9;line-height:1.15;cursor:pointer;" onclick="openActorProfile('${esc(activeNode.pseudonym)}')">${esc(activeNode.pseudonym)}</div>
           <div style="font-family:var(--serif);font-style:italic;font-size:11.5px;color:var(--parchment-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(activeNode.epithet || "")}</div>
         </div>
       </div>
-      <span class="faction-badge faction-${esc(activeNode.faction || "non_aligned")}">${esc(activeNode.faction_label || activeNode.archetype)}</span>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;">
+        <span class="faction-badge faction-${esc(activeNode.faction || "non_aligned")}">${esc(activeNode.faction_label || activeNode.archetype)}</span>
+        <button type="button" class="pill-btn" style="padding:2px 9px;font-size:10px;" onclick="openActorProfile('${esc(activeNode.pseudonym)}')">Full Profile ↗</button>
+      </div>
     </div>
 
     ${bullPct !== null ? `
@@ -4259,15 +4806,15 @@ function renderDossier(currentSpeaker) {
     const chorusImg = ETCHED_PORTRAITS[state.dossierActor] || ETCHED_PORTRAITS.CHORUS;
     document.getElementById("dossierHero").innerHTML = `
       <div class="dossier-hero">
-        ${chorusImg ? `<img class="dossier-thumb" src="${chorusImg}" alt="${esc(state.dossierActor)}" />` : ""}
+        ${chorusImg ? `<img class="dossier-thumb avatar-trigger" src="${chorusImg}" alt="${esc(state.dossierActor)}" role="button" tabindex="0" title="Open ${esc(state.dossierActor)} profile" onclick="openActorProfile('${esc(state.dossierActor)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openActorProfile('${esc(state.dossierActor)}');}" />` : ""}
         <div class="dossier-meta">
           <div class="tier">Collective Chorus</div>
-          <h3>${esc(state.dossierActor)}</h3>
-          <div class="ep">Voice of the Retail Board</div>
+          <h3 style="cursor:pointer;" onclick="openActorProfile('${esc(state.dossierActor)}')">${esc(state.dossierActor)}</h3>
+          <div class="ep">Voice of the Retail Board · <button type="button" class="pill-btn" style="padding:1px 8px;font-size:10px;margin-left:4px;" onclick="openActorProfile('${esc(state.dossierActor)}')">Profile ↗</button></div>
         </div>
       </div>
     `;
-    document.getElementById("dossierContent").innerHTML = `<p class="arc-text">Unnamed retail board voice speaking as part of the collective Chorus. Click any named star in the constellation to read their full dossier.</p>`;
+    document.getElementById("dossierContent").innerHTML = `<p class="arc-text">Unnamed retail board voice speaking as part of the collective Chorus. Click the avatar above to view all Chorus moments, or click any named avatar to open their full profile.</p>`;
     return;
   }
 
@@ -4275,13 +4822,13 @@ function renderDossier(currentSpeaker) {
   document.getElementById("dossierHero").innerHTML = `
     <div class="dossier-hero">
       ${portrait
-        ? `<img class="dossier-thumb" src="${portrait}" alt="${esc(c.pseudonym)}" />`
-        : `<div class="dossier-mono">${esc(c.pseudonym.slice(0, 1))}</div>`
+        ? `<img class="dossier-thumb avatar-trigger" src="${portrait}" alt="${esc(c.pseudonym)}" role="button" tabindex="0" title="Open ${esc(c.pseudonym)}'s full profile" onclick="openActorProfile('${esc(c.pseudonym)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openActorProfile('${esc(c.pseudonym)}');}" />`
+        : `<div class="dossier-mono avatar-trigger" role="button" tabindex="0" title="Open ${esc(c.pseudonym)}'s full profile" onclick="openActorProfile('${esc(c.pseudonym)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openActorProfile('${esc(c.pseudonym)}');}">${esc(c.pseudonym.slice(0, 1))}</div>`
       }
       <div class="dossier-meta">
         <div class="tier">${esc(c.cast_tier)} · ${esc(c.archetype)}</div>
-        <h3>${esc(c.pseudonym)}</h3>
-        <div class="ep">${esc(c.epithet)}</div>
+        <h3 style="cursor:pointer;" onclick="openActorProfile('${esc(c.pseudonym)}')">${esc(c.pseudonym)}</h3>
+        <div class="ep">${esc(c.epithet)} · <button type="button" class="pill-btn" style="padding:1px 8px;font-size:10px;margin-left:4px;" onclick="openActorProfile('${esc(c.pseudonym)}')">Full Profile ↗</button></div>
       </div>
     </div>
   `;
@@ -4451,7 +4998,7 @@ function renderBeat(animateImpact = true, opts = {}) {
   const tagCls = beat.is_chorus ? "chorus" : (bear ? "bearish" : "");
   document.getElementById("speakerNameplate").innerHTML = `
     <div class="nameplate-left">
-      <span class="nameplate-tag ${tagCls}">${esc(beat.speaker_pseudonym)}</span>
+      <span class="nameplate-tag ${tagCls}" role="button" tabindex="0" style="cursor:pointer;" title="Open ${esc(beat.speaker_pseudonym)}'s profile" onclick="event.stopPropagation(); openActorProfile('${esc(beat.speaker_pseudonym)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openActorProfile('${esc(beat.speaker_pseudonym)}');}">${esc(beat.speaker_pseudonym)}</span>
       <span class="nameplate-cue">${beat.reply_to_pseudonym ? `Replying to ${esc(beat.reply_to_pseudonym)} · ` : ""}${esc(beat.beat_label || fmtLabel(tags.emotional_register))}</span>
     </div>
     ${impact.word
@@ -4964,9 +5511,517 @@ function maybeShowIntroModal() {
   if (!hasSeenIntro()) openIntroModal();
 }
 
+/* =========================================================
+   CHARACTER PROFILE MODAL (AVATAR CLICK → CONNECTIONS & QUOTES)
+   ========================================================= */
+function isProfileModalOpen() {
+  const backdrop = document.getElementById("actorProfileBackdrop");
+  return Boolean(backdrop && backdrop.classList.contains("open"));
+}
+
+function getAllStageLinesForActor(actorName, isChorusVoice = false) {
+  const results = [];
+  const chorusAliases = new Set(["CHORUS", "FIRST VOICE", "SECOND VOICE", "THIRD VOICE"]);
+  (ALL_SCENES || []).forEach(({ act, scene }) => {
+    (scene.lines || []).forEach((line, beatIdx) => {
+      const match = isChorusVoice
+        ? (line.is_chorus || chorusAliases.has(line.speaker_pseudonym))
+        : (line.speaker_pseudonym === actorName);
+      if (match) {
+        results.push({
+          actTitle: (act.title || "").split("—")[0].trim(),
+          sceneId: scene.scene_id,
+          sceneTitle: scene.title,
+          beatIdx,
+          line
+        });
+      }
+    });
+  });
+  return results;
+}
+
+function findStageBeatByUuid(nodeUuid) {
+  if (!nodeUuid) return null;
+  for (const { act, scene } of (ALL_SCENES || [])) {
+    const lines = scene.lines || [];
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i].node_uuid === nodeUuid) {
+        return {
+          actTitle: (act.title || "").split("—")[0].trim(),
+          sceneId: scene.scene_id,
+          sceneTitle: scene.title,
+          beatIdx: i,
+          line: lines[i]
+        };
+      }
+    }
+  }
+  return null;
+}
+
+function formatProfileDate(iso) {
+  if (!iso) return "";
+  const d = String(iso).slice(0, 10);
+  return fmtShortDate(d) || d;
+}
+
+function renderProfileQuoteCard({ text, date, closePx, replyTo, upvotes, sceneRef, speakerTag }) {
+  const metaParts = [];
+  if (speakerTag) metaParts.push(`<span>${esc(speakerTag)}</span>`);
+  if (date) metaParts.push(`<span>${esc(date)}</span>`);
+  if (closePx != null) metaParts.push(`<span>NOK $${Number(closePx).toFixed(2)}</span>`);
+  if (replyTo) metaParts.push(`<span>↪ ${esc(replyTo)}</span>`);
+  if (upvotes != null && upvotes > 0) metaParts.push(`<span>▲ ${upvotes}</span>`);
+  if (sceneRef) metaParts.push(`<span>${esc(sceneRef.actTitle)} · ${esc(sceneRef.sceneTitle)}</span>`);
+
+  return `
+    <article class="profile-quote-card">
+      <blockquote class="profile-quote-text">“${esc(formatStageDialogue(text || ""))}”</blockquote>
+      <div class="profile-quote-meta">
+        <div class="profile-quote-meta-left">${metaParts.join('<span style="opacity:0.35;">·</span>')}</div>
+        ${sceneRef
+          ? `<button type="button" class="profile-scene-jump" onclick="jumpToSceneFromProfile('${esc(sceneRef.sceneId)}', ${sceneRef.beatIdx})">Jump to Scene →</button>`
+          : ""
+        }
+      </div>
+    </article>
+  `;
+}
+
+function renderProfileQuotesSection(actorName) {
+  const mount = document.getElementById("profileQuotesMount");
+  if (!mount) return;
+  const c = CAST_MAP[actorName];
+  if (!c) {
+    const stageLines = getAllStageLinesForActor(actorName, true);
+    mount.innerHTML = stageLines.length
+      ? `<div class="profile-quote-list">${stageLines.map(item => renderProfileQuoteCard({
+          text: item.line.verbatim_text,
+          date: formatProfileDate(item.line.forensic?.trade_date || item.line.forensic?.created_at),
+          closePx: item.line.forensic?.nok_close,
+          replyTo: item.line.reply_to_pseudonym,
+          upvotes: item.line.forensic?.upvote_count,
+          sceneRef: item,
+          speakerTag: item.line.speaker_pseudonym
+        })).join("")}</div>`
+      : `<p class="profile-arc-text" style="color:var(--parchment-dim);">No on-stage quotes recorded.</p>`;
+    return;
+  }
+
+  const sigQuotes = c.signature_quotes || [];
+  const stageLines = getAllStageLinesForActor(c.pseudonym, false);
+  const activeTab = (state.profileQuoteTab === "stage" && stageLines.length) ? "stage" : (sigQuotes.length ? "signature" : "stage");
+  state.profileQuoteTab = activeTab;
+
+  document.querySelectorAll(".profile-quote-tab").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.pqtab === activeTab);
+  });
+
+  if (activeTab === "signature") {
+    mount.innerHTML = sigQuotes.length
+      ? `<div class="profile-quote-list">${sigQuotes.map(q => {
+          const sceneRef = findStageBeatByUuid(q.node_uuid);
+          return renderProfileQuoteCard({
+            text: q.verbatim_text || q.body || "",
+            date: formatProfileDate(q.created_at || sceneRef?.line?.forensic?.trade_date),
+            closePx: sceneRef?.line?.forensic?.nok_close,
+            replyTo: sceneRef?.line?.reply_to_pseudonym,
+            upvotes: q.upvote_count,
+            sceneRef
+          });
+        }).join("")}</div>`
+      : `<p class="profile-arc-text" style="color:var(--parchment-dim);">No signature quotes archived for this voice.</p>`;
+  } else {
+    mount.innerHTML = stageLines.length
+      ? `<div class="profile-quote-list">${stageLines.map(item => renderProfileQuoteCard({
+          text: item.line.verbatim_text,
+          date: formatProfileDate(item.line.forensic?.trade_date || item.line.forensic?.created_at),
+          closePx: item.line.forensic?.nok_close,
+          replyTo: item.line.reply_to_pseudonym,
+          upvotes: item.line.forensic?.upvote_count,
+          sceneRef: item
+        })).join("")}</div>`
+      : `<p class="profile-arc-text" style="color:var(--parchment-dim);">No on-stage lines archived for this voice.</p>`;
+  }
+}
+
+function setProfileQuoteTab(tab) {
+  state.profileQuoteTab = tab === "stage" ? "stage" : "signature";
+  if (state.profileActor) renderProfileQuotesSection(state.profileActor);
+}
+
+function scrollProfileSection(sectionId) {
+  const body = document.getElementById("actorProfileBody");
+  const target = document.getElementById(sectionId);
+  if (!body || !target) return;
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function jumpToSceneFromProfile(sceneId, beatIdx = 0) {
+  closeActorProfile();
+  jumpToScene(sceneId, beatIdx);
+  const stage = document.getElementById("prosceniumStage");
+  if (stage) stage.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderActorProfile() {
+  const headEl = document.getElementById("actorProfileHead");
+  const bodyEl = document.getElementById("actorProfileBody");
+  if (!headEl || !bodyEl || !state.profileActor) return;
+
+  const actorName = state.profileActor;
+  const c = CAST_MAP[actorName];
+  const prevActor = state.profileHistory.length ? state.profileHistory[state.profileHistory.length - 1] : null;
+  const backBtnHtml = prevActor
+    ? `<button type="button" class="profile-back-btn" onclick="goBackActorProfile()">← ${esc(prevActor)}</button>`
+    : "";
+
+  if (!c) {
+    // Collective Chorus Profile
+    const cd = BUNDLE?.chorus_dossier || {};
+    const chorusImg = ETCHED_PORTRAITS[actorName] || ETCHED_PORTRAITS.CHORUS;
+    const stageLines = getAllStageLinesForActor(actorName, true);
+    const connectedMap = new Map();
+    (ALL_SCENES || []).forEach(({ scene }) => {
+      (scene.lines || []).forEach(l => {
+        if (l.is_chorus && l.reply_to_pseudonym && CAST_MAP[l.reply_to_pseudonym]) {
+          connectedMap.set(l.reply_to_pseudonym, (connectedMap.get(l.reply_to_pseudonym) || 0) + 1);
+        } else if (!l.is_chorus && CAST_MAP[l.speaker_pseudonym] && (l.reply_to_pseudonym === "CHORUS" || l.reply_to_pseudonym === "FIRST VOICE" || l.reply_to_pseudonym === "SECOND VOICE")) {
+          connectedMap.set(l.speaker_pseudonym, (connectedMap.get(l.speaker_pseudonym) || 0) + 1);
+        }
+      });
+    });
+    const chorusPeers = [...connectedMap.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([peer, count]) => ({ peer, count }));
+
+    headEl.innerHTML = `
+      <div class="profile-head-top">
+        <div class="profile-hero-row">
+          ${chorusImg
+            ? `<img class="profile-avatar" src="${chorusImg}" alt="${esc(actorName)}" />`
+            : `<div class="profile-avatar-fallback">C</div>`
+          }
+          <div class="profile-title-block">
+            <div class="profile-kicker">Collective Chorus · Retail Board Crowd</div>
+            <div class="profile-name-row">
+              <h2 id="actorProfileTitle">${esc(actorName)}</h2>
+              <span class="faction-badge faction-non_aligned">Chorus</span>
+            </div>
+            <div class="profile-epithet">${esc(cd.epithet || "Voice of the Retail Board")}</div>
+          </div>
+        </div>
+        <div class="profile-head-actions">
+          ${backBtnHtml}
+          <button type="button" class="profile-close-btn" id="actorProfileCloseBtn" onclick="closeActorProfile()" aria-label="Close character profile">✕</button>
+        </div>
+      </div>
+      <div class="profile-nav-bar">
+        <button type="button" class="profile-nav-pill" onclick="scrollProfileSection('profileOverviewSection')">Overview</button>
+        <button type="button" class="profile-nav-pill" onclick="scrollProfileSection('profileConnectionsSection')">Stage Connections (${chorusPeers.length})</button>
+        <button type="button" class="profile-nav-pill" onclick="scrollProfileSection('profileQuotesSection')">Quotes (${stageLines.length})</button>
+      </div>
+    `;
+
+    const connCardsHtml = chorusPeers.length
+      ? `<div class="profile-conn-grid">${chorusPeers.map(({ peer, count }) => {
+          const pImg = ETCHED_PORTRAITS[peer];
+          const pc = CAST_MAP[peer];
+          return `
+            <button type="button" class="profile-conn-card is-mixed" onclick="openActorProfile('${esc(peer)}', { pushHistory: true })">
+              <div class="profile-conn-left">
+                ${pImg ? `<img class="profile-conn-avatar" src="${pImg}" alt="${esc(peer)}" />` : ""}
+                <div class="profile-conn-info">
+                  <div class="profile-conn-name">${esc(peer)}</div>
+                  <div class="profile-conn-sub">${esc(pc?.epithet || "")}</div>
+                </div>
+              </div>
+              <div class="profile-conn-right">
+                <span class="profile-conn-count">${count}</span>
+                <span class="profile-conn-dir">stage ties</span>
+              </div>
+            </button>
+          `;
+        }).join("")}</div>`
+      : `<p class="profile-arc-text" style="color:var(--parchment-dim);">The Chorus addresses the entire amphitheater across all five acts.</p>`;
+
+    bodyEl.innerHTML = `
+      <section class="profile-section" id="profileOverviewSection">
+        <div class="profile-section-head">
+          <h3>Chorus Overview</h3>
+          <span class="profile-section-meta">Non-cast voices across the Icarus cycle</span>
+        </div>
+        <p class="profile-arc-text">The collective voice of ${(cd.total_non_cast_voices ?? 1216).toLocaleString()} unnamed retail traders who flooded the $NOK message board across the Dec 2025 – Nov 2026 rally and collapse—from euphoric newcomers selling the farm at $10 to retirees confronting the drawdown.</p>
+        <div class="profile-stats-grid">
+          <div class="profile-stat"><b>${(cd.total_non_cast_voices ?? 0).toLocaleString()}</b><small>Voices</small></div>
+          <div class="profile-stat"><b>${(cd.total_non_cast_posts ?? 0).toLocaleString()}</b><small>Board Posts</small></div>
+          <div class="profile-stat"><b>${stageLines.length}</b><small>Stage Lines</small></div>
+          <div class="profile-stat"><b>5 Acts</b><small>Span</small></div>
+        </div>
+      </section>
+
+      <section class="profile-section" id="profileConnectionsSection">
+        <div class="profile-section-head">
+          <h3>Connected Cast on Stage</h3>
+          <span class="profile-section-meta">Click any cast member to open their profile</span>
+        </div>
+        ${connCardsHtml}
+      </section>
+
+      <section class="profile-section" id="profileQuotesSection">
+        <div class="profile-section-head">
+          <h3>Chorus Quotes on Stage</h3>
+          <span class="profile-section-meta">${stageLines.length} verbatim lines</span>
+        </div>
+        <div id="profileQuotesMount"></div>
+      </section>
+    `;
+    renderProfileQuotesSection(actorName);
+    return;
+  }
+
+  // Named Cast Member Profile
+  const gNode = (BUNDLE?.ensemble_graph?.nodes || []).find(n => n.pseudonym === c.pseudonym) || {};
+  const fate = (BUNDLE?.curtain_call?.cast_fates || []).find(f => f.pseudonym === c.pseudonym) || null;
+  const portrait = ETCHED_PORTRAITS[c.pseudonym];
+  const bullPct = gNode.bull_share != null ? Math.round(gNode.bull_share * 100) : null;
+
+  const graphEdges = (BUNDLE?.ensemble_graph?.edges || [])
+    .filter(e => e.source === c.pseudonym || e.target === c.pseudonym)
+    .map(e => {
+      const isSrc = e.source === c.pseudonym;
+      return {
+        peer: isSrc ? e.target : e.source,
+        sent: isSrc ? e.a_to_b_count : e.b_to_a_count,
+        received: isSrc ? e.b_to_a_count : e.a_to_b_count,
+        mutual_count: e.mutual_count,
+        relation: e.relation || "rivalry",
+        relation_label: e.relation_label || "Rivalry",
+        span: e.first_interaction_date ? `${e.first_interaction_date} → ${e.last_interaction_date}` : ""
+      };
+    })
+    .sort((a, b) => b.mutual_count - a.mutual_count);
+
+  const allies = graphEdges.filter(r => r.relation === "alliance");
+  const rivals = graphEdges.filter(r => r.relation === "rivalry");
+  const bridges = graphEdges.filter(r => r.relation === "mixed");
+
+  const sigQuotes = c.signature_quotes || [];
+  const stageLines = getAllStageLinesForActor(c.pseudonym, false);
+  const totalConns = graphEdges.length || (c.top_rivals || []).length;
+
+  headEl.innerHTML = `
+    <div class="profile-head-top">
+      <div class="profile-hero-row">
+        ${portrait
+          ? `<img class="profile-avatar" src="${portrait}" alt="${esc(c.pseudonym)}" />`
+          : `<div class="profile-avatar-fallback">${esc(c.pseudonym.slice(0, 1))}</div>`
+        }
+        <div class="profile-title-block">
+          <div class="profile-kicker">${esc(c.cast_tier || "cast")} · ${esc(c.archetype || "")}</div>
+          <div class="profile-name-row">
+            <h2 id="actorProfileTitle">${esc(c.pseudonym)}</h2>
+            <span class="faction-badge faction-${esc(gNode.faction || "non_aligned")}">${esc(gNode.faction_label || c.archetype)}</span>
+          </div>
+          <div class="profile-epithet">${esc(c.epithet || "")}</div>
+        </div>
+      </div>
+      <div class="profile-head-actions">
+        ${backBtnHtml}
+        <button type="button" class="profile-close-btn" id="actorProfileCloseBtn" onclick="closeActorProfile()" aria-label="Close character profile">✕</button>
+      </div>
+    </div>
+    <div class="profile-nav-bar">
+      <button type="button" class="profile-nav-pill" onclick="scrollProfileSection('profileOverviewSection')">Overview</button>
+      <button type="button" class="profile-nav-pill" onclick="scrollProfileSection('profileConnectionsSection')">Connections (${totalConns})</button>
+      <button type="button" class="profile-nav-pill" onclick="scrollProfileSection('profileQuotesSection')">Quotes (${sigQuotes.length} sig · ${stageLines.length} stage)</button>
+    </div>
+  `;
+
+  const acts = Object.entries(c.act_arc || {});
+  const actStripHtml = acts.length
+    ? `<div class="profile-act-strip">${acts.map(([actKey, d]) => `
+        <div class="act-step">
+          <span class="act-k">${esc(FATE_ACT_META[actKey]?.short || actKey.replace("_", " "))}</span>
+          <span style="color:var(--parchment-soft);font-size:11px;">${esc(fmtLabel(d.dominant_emotion))}</span>
+          <span class="stance-pill stance-${esc(d.dominant_stance)}">${esc(d.dominant_stance)}</span>
+        </div>
+      `).join("")}</div>`
+    : "";
+
+  const renderConnGroup = (list, title, color, cls) => !list.length ? "" : `
+    <div>
+      <div class="profile-conn-group-title" style="color:${color};">${title} (${list.length})</div>
+      <div class="profile-conn-grid">
+        ${list.map(r => {
+          const pImg = ETCHED_PORTRAITS[r.peer];
+          const pc = CAST_MAP[r.peer];
+          return `
+            <button type="button" class="profile-conn-card ${cls}" onclick="openActorProfile('${esc(r.peer)}', { pushHistory: true })">
+              <div class="profile-conn-left">
+                ${pImg
+                  ? `<img class="profile-conn-avatar" src="${pImg}" alt="${esc(r.peer)}" />`
+                  : `<div class="profile-conn-avatar" style="display:grid;place-items:center;font-family:var(--serif);color:var(--gold);">${esc(r.peer.slice(0, 1))}</div>`
+                }
+                <div class="profile-conn-info">
+                  <div class="profile-conn-name">${esc(r.peer)}</div>
+                  <div class="profile-conn-sub">${esc(r.relation_label)}${pc?.epithet ? ` · ${esc(pc.epithet)}` : ""}</div>
+                </div>
+              </div>
+              <div class="profile-conn-right">
+                <span class="profile-conn-count">${r.mutual_count}</span>
+                <span class="profile-conn-dir">${r.sent}→ / ←${r.received}</span>
+              </div>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  `;
+
+  let connectionsHtml = "";
+  if (graphEdges.length) {
+    connectionsHtml =
+      renderConnGroup(allies, "Allies", "var(--emerald-bright)", "is-ally") +
+      renderConnGroup(rivals, "Rivals", "var(--crimson-bright)", "is-rival") +
+      renderConnGroup(bridges, "Bridges & Fractured", "var(--gold-bright)", "is-mixed");
+  } else if ((c.top_rivals || []).length) {
+    connectionsHtml = renderConnGroup(
+      c.top_rivals.slice(0, 6).map(r => ({
+        peer: r.pseudonym,
+        sent: r.sent_to_rival ?? 0,
+        received: r.received_from_rival ?? 0,
+        mutual_count: r.mutual_count ?? 0,
+        relation_label: "Mutual Replies"
+      })),
+      "Direct Cast Ties",
+      "var(--gold-bright)",
+      "is-mixed"
+    );
+  } else {
+    connectionsHtml = `<p class="profile-arc-text" style="color:var(--parchment-dim);">No direct cast reply ties logged for this character.</p>`;
+  }
+
+  const tenureStr = (c.first_seen_at && c.last_seen_at)
+    ? `${formatProfileDate(c.first_seen_at)} → ${formatProfileDate(c.last_seen_at)}`
+    : "—";
+
+  bodyEl.innerHTML = `
+    <section class="profile-section" id="profileOverviewSection">
+      <div class="profile-section-head">
+        <h3>Character Arc</h3>
+        <span class="profile-section-meta">Active ${esc(tenureStr)}</span>
+      </div>
+      <p class="profile-arc-text">${esc(c.arc_summary || "")}</p>
+      ${fate?.fate_summary ? `<p class="profile-fate-note">${esc(fate.fate_summary)}</p>` : ""}
+      <div class="profile-stats-grid">
+        <div class="profile-stat"><b>${(c.total_nodes ?? 0).toLocaleString()}</b><small>Board Posts</small></div>
+        <div class="profile-stat"><b>${c.on_stage_line_count ?? stageLines.length}</b><small>Stage Lines</small></div>
+        <div class="profile-stat"><b>${(gNode.total_mutual_replies ?? 0).toLocaleString()}</b><small>Cast Replies</small></div>
+        <div class="profile-stat"><b>${(c.total_upvotes ?? 0).toLocaleString()}</b><small>Upvotes</small></div>
+      </div>
+      ${bullPct !== null ? `
+        <div class="stance-meter">
+          <div class="stance-meter-labels">
+            <span style="color:var(--emerald-bright);">${bullPct}% Bullish</span>
+            <span style="color:var(--crimson-bright);">${100 - bullPct}% Bearish</span>
+          </div>
+          <div class="stance-meter-bar"><div class="stance-meter-bull" style="width:${bullPct}%"></div></div>
+        </div>
+      ` : ""}
+      ${actStripHtml}
+    </section>
+
+    <section class="profile-section" id="profileConnectionsSection">
+      <div class="profile-section-head">
+        <h3>Connections</h3>
+        <span class="profile-section-meta">${allies.length} allies · ${rivals.length} rivals · ${bridges.length} bridges · click any to open</span>
+      </div>
+      ${connectionsHtml}
+    </section>
+
+    <section class="profile-section" id="profileQuotesSection">
+      <div class="profile-section-head">
+        <h3>Verbatim Quotes</h3>
+        <div class="profile-quote-tabs">
+          <button type="button" class="profile-quote-tab ${state.profileQuoteTab !== "stage" ? "active" : ""}" data-pqtab="signature" onclick="setProfileQuoteTab('signature')">Signature (${sigQuotes.length})</button>
+          <button type="button" class="profile-quote-tab ${state.profileQuoteTab === "stage" ? "active" : ""}" data-pqtab="stage" onclick="setProfileQuoteTab('stage')">All Stage Lines (${stageLines.length})</button>
+        </div>
+      </div>
+      <div id="profileQuotesMount"></div>
+    </section>
+  `;
+
+  renderProfileQuotesSection(c.pseudonym);
+}
+
+function openActorProfile(name, opts = {}) {
+  const backdrop = document.getElementById("actorProfileBackdrop");
+  if (!backdrop || !name) return;
+
+  const wasOpen = backdrop.classList.contains("open");
+  if (!wasOpen) {
+    profileReturnFocusEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (state.autoPlay) toggleAutoPlay();
+  }
+
+  if (opts.pushHistory && state.profileActor && state.profileActor !== name) {
+    state.profileHistory.push(state.profileActor);
+  } else if (!opts.keepHistory) {
+    state.profileHistory = [];
+  }
+
+  state.profileActor = name;
+  state.profileQuoteTab = "signature";
+
+  // Keep backstage dossier & constellation synchronized
+  inspectActor(name);
+  renderActorProfile();
+
+  const bodyEl = document.getElementById("actorProfileBody");
+  if (bodyEl) bodyEl.scrollTop = 0;
+
+  backdrop.classList.add("open");
+  backdrop.setAttribute("aria-hidden", "false");
+  document.body.classList.add("profile-modal-open");
+
+  const closeBtn = document.getElementById("actorProfileCloseBtn");
+  if (closeBtn) {
+    requestAnimationFrame(() => closeBtn.focus({ preventScroll: true }));
+  }
+}
+
+function goBackActorProfile() {
+  if (!state.profileHistory.length) return;
+  const prev = state.profileHistory.pop();
+  openActorProfile(prev, { keepHistory: true });
+}
+
+function closeActorProfile() {
+  const backdrop = document.getElementById("actorProfileBackdrop");
+  if (!backdrop) return;
+  backdrop.classList.remove("open");
+  backdrop.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("profile-modal-open");
+  state.profileHistory = [];
+  if (profileReturnFocusEl && typeof profileReturnFocusEl.focus === "function") {
+    profileReturnFocusEl.focus({ preventScroll: true });
+    profileReturnFocusEl = null;
+  }
+}
+
+function onProfileBackdropClick(e) {
+  if (e.target === e.currentTarget) closeActorProfile();
+}
+
 document.addEventListener("keydown", (e) => {
   if (isIntroModalOpen()) {
     if (e.key === "Escape") { e.preventDefault(); closeIntroModal(); }
+    return;
+  }
+  if (isProfileModalOpen()) {
+    if (e.key === "Escape") { e.preventDefault(); closeActorProfile(); }
     return;
   }
   if (e.key === "Escape") { closeMobileDrawer(); return; }
