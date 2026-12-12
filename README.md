@@ -31,13 +31,3 @@ Every line of dialogue on stage is **verbatim** from real community posts, with 
    - Automated verification checked every staged quote and timeline boundary: **201 / 201 verbatim checks passed** (`146` stage lines + `55` signature quotes) with **0 chronology inversions**.
 3. **Standalone Static Build**
    - The compiled dataset lives in [`refs/tragedy_bundle.json`](refs/tragedy_bundle.json), paired with custom character portraits in [`assets/portraits/`](assets/portraits/) and a zero-dependency, self-contained HTML/CSS/JS stage in [`index.html`](index.html) (with `.nojekyll` for direct GitHub Pages hosting).
-
-## Hosting / Local Preview
-
-Because the build is completely static, you can preview it locally with any static server:
-
-```bash
-python3 -m http.server 8000
-```
-
-To publish on GitHub Pages, open **Settings → Pages**, set **Source** to **Deploy from a branch**, choose **`main`** and **`/ (root)`**, and save.

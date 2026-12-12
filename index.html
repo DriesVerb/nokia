@@ -4941,7 +4941,11 @@ function renderBeat(animateImpact = true, opts = {}) {
   const { act, scene } = entry;
   const lines = scene.lines || [];
   if (!lines.length) return;
-  if (state.beatIdx >= lines.length) state.beatIdx = 0;
+  if (state.beatIdx < 0 || state.beatIdx >= lines.length) state.beatIdx = 0;
+
+  if (!opts.holdDialogue && !opts.skipSave) {
+    saveReadingPosition(scene.scene_id, state.beatIdx);
+  }
 
   const beat = lines[state.beatIdx];
   const f = beat.forensic || {};
@@ -5166,7 +5170,7 @@ function stepBeat(delta) {
     const sceneIdx = ALL_SCENES.findIndex(s => s.scene.scene_id === entry.scene.scene_id);
     if (sceneIdx > 0) {
       const prevEntry = ALL_SCENES[sceneIdx - 1];
-      jumpToScene(prevEntry.scene.scene_id, Math.max(0, prevEntry.scene.lines.length - 1));
+      jumpToScene(prevEntry.scene.scene_id, 0);
     }
     return;
   }
@@ -5430,6 +5434,39 @@ function loadLegacyBundleScript() {
 }
 
 /* =========================================================
+   SAVED READING POSITION (LOCAL STORAGE)
+   ========================================================= */
+const PROGRESS_STORAGE_KEY = "nok_tragedy_progress_v1";
+
+function loadSavedPosition() {
+  try {
+    const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || typeof parsed.sceneId !== "string") return null;
+    const entry = ALL_SCENES.find(s => s.scene.scene_id === parsed.sceneId);
+    if (!entry) return null;
+    const maxBeat = Math.max(0, (entry.scene.lines?.length || 1) - 1);
+    const rawBeat = Number(parsed.beatIdx);
+    const beatIdx = Number.isFinite(rawBeat) ? Math.max(0, Math.min(Math.trunc(rawBeat), maxBeat)) : 0;
+    return { sceneId: entry.scene.scene_id, beatIdx };
+  } catch (_) {
+    return null;
+  }
+}
+
+function saveReadingPosition(sceneId, beatIdx) {
+  if (!sceneId) return;
+  try {
+    window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify({
+      sceneId,
+      beatIdx: Math.max(0, Math.trunc(Number(beatIdx) || 0)),
+      updatedAt: Date.now()
+    }));
+  } catch (_) {}
+}
+
+/* =========================================================
    FIRST-VISIT PROJECT INTRO MODAL
    ========================================================= */
 const INTRO_SEEN_KEY = "nok_tragedy_intro_seen_v1";
@@ -5467,6 +5504,20 @@ function startAct1FromBeginning() {
   renderBeat(true);
 }
 
+function startInitialStagePosition() {
+  const firstSceneId = ALL_SCENES[0]?.scene?.scene_id || "act_1_scene_01";
+  const hasSavedProgress = state.sceneId !== firstSceneId || state.beatIdx > 0;
+  if (hasSavedProgress) {
+    state.leftActor = null;
+    state.rightActor = null;
+    const sel = document.getElementById("sceneSelect");
+    if (sel) sel.value = state.sceneId;
+    renderBeat(false, { instantText: true, skipSave: true });
+  } else {
+    startAct1FromBeginning();
+  }
+}
+
 function openIntroModal() {
   const backdrop = document.getElementById("introModalBackdrop");
   if (!backdrop) return;
@@ -5498,7 +5549,7 @@ function closeIntroModal() {
       introStartTimer = null;
       if (!pendingInitialAct1Start || !ALL_SCENES.length || isIntroModalOpen()) return;
       pendingInitialAct1Start = false;
-      startAct1FromBeginning();
+      startInitialStagePosition();
     }, 180);
   }
 }
@@ -6060,6 +6111,16 @@ async function init() {
     });
   });
 
+  const firstSceneId = ALL_SCENES[0]?.scene?.scene_id || "act_1_scene_01";
+  const savedPos = loadSavedPosition();
+  if (savedPos) {
+    state.sceneId = savedPos.sceneId;
+    state.beatIdx = savedPos.beatIdx;
+  } else {
+    state.sceneId = firstSceneId;
+    state.beatIdx = 0;
+  }
+
   const sel = document.getElementById("sceneSelect");
   ALL_SCENES.forEach(({ act, scene }) => {
     const opt = document.createElement("option");
@@ -6075,9 +6136,9 @@ async function init() {
   attachStageSwipeGestures();
   if (isIntroModalOpen()) {
     pendingInitialAct1Start = true;
-    renderBeat(false, { holdDialogue: true });
+    renderBeat(false, { holdDialogue: true, skipSave: true });
   } else {
-    startAct1FromBeginning();
+    startInitialStagePosition();
   }
 }
 
